@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Singing Keyboard!</title>
+        <style>
+        body {
+           background-color: pink;
+           height: 80vh;
+           margin: 0;
+           display: flex;
+           flex-direction: column;
+           justify-content: center;
+           align-items: center;          
+        }
+        .note {
+             font-size: 2.5rem;
+             }
+</style>
+    </head>
+    <body>
+        <h1>Let's hum your name! 😊</h1>
+
+        <p class="note">♪ ♫ ♪ ♫ ♪</p>
+        <input type="text" id="nameInput" placeholder="Type a name...">
+
+        <script>
+
+            //obj literals for notes: pitches respectively
+            const notes = {
+                a: 220.00, b: 233.08, c: 246.94, d: 261.63, e: 277.18,
+                 f: 293.66, g: 311.13, h: 329.63, i: 349.23, j: 369.99,
+                 k: 392.00, l: 415.30, m: 440.00, n: 466.16, o: 493.88,
+                 p: 523.25, q: 554.37, r: 587.33, s: 622.25, t: 659.25,
+                 u: 698.46, v: 739.99, w: 783.99, x: 830.61, y: 880.00,
+                 z: 932.33  //standard concert pitch frequencies 
+            };
+            
+
+            //building the audio engine
+            const audioCtx = new AudioContext();
+
+            function playNote(freq) {
+              const osc = audioCtx.createOscillator(); //sound src
+              const gain = audioCtx.createGain(); //vol knob
+
+             // osc.type = "triangle"
+              osc.frequency.value = freq; //setting pitch
+
+            //to make it sound musical
+            const now = audioCtx.currentTime;
+            gain.gain.setValueAtTime(0, now);              //silent start
+            gain.gain.linearRampToValueAtTime(0.3, now + 0.02);  // quick fade in
+            gain.gain.linearRampToValueAtTime(0, now + 0.3);     //fade out to silence
+
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+
+              osc.start(now);
+              osc.stop(now + 0.5);
+            }
+
+            const input = document.getElementById('nameInput');
+
+            input.addEventListener('keydown', function(event) {
+            const key = event.key.toLowerCase();
+            if (notes[key]) {
+              playNote(notes[key]);
+            }
+});
+        </script>
+
+    </body>    
+</html>
